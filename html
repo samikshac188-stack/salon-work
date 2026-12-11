@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXE 3D SALON</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #0b0b0f;
+      color: #f5f0f0;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ---------- 3D BACKGROUND CANVAS (Z-INDEX LOW) ---------- */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none; /* allow clicks to pass through to buttons */
+      opacity: 0.85;
+    }
+
+    /* ---------- MAIN CONTENT (ABOVE CANVAS) ---------- */
+    .content {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(2px);
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 5%;
+      backdrop-filter: blur(8px);
+      background: rgba(10, 10, 15, 0.6);
+      border-bottom: 1px solid rgba(255, 215, 150, 0.3);
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #f5d7b3, #d4af37, #f9e7b3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .logo i {
+      color: #d4af37;
+      background: none;
+      -webkit-text-fill-color: #d4af37;
+      margin-right: 8px;
+    }
+
+    nav a {
+      color: #f0e6d8;
+      margin-left: 2rem;
+      text-decoration: none;
+      font-weight: 500;
+      letter-spacing: 1px;
+      transition: 0.3s;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 5px;
+    }
+
+    nav a:hover {
+      border-bottom-color: #d4af37;
+      color: #f9e7b3;
+    }
+
+    /* ---------- HERO SECTION ---------- */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem 5%;
+      margin-top: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+      background: linear-gradient(to right, #f5e7d3, #d4af37, #fff3d1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 40px rgba(212, 175, 55, 0.4);
+      margin-bottom: 1rem;
+    }
+
+    .hero .subhead {
+      font-size: 1.4rem;
+      letter-spacing: 6px;
+      color: #c9b18b;
+      margin-bottom: 2rem;
+      font-weight: 300;
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      max-width: 700px;
+      font-size: 1.2rem;
+      color: #ddd6cc;
+      margin-bottom: 3rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+      backdrop-filter: blur(4px);
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+      background: transparent;
+      backdrop-filter: blur(5px);
+    }
+
+    .btn-primary {
+      background: #d4af37;
+      color: #0b0b0f;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+    }
+
+    .btn-primary:hover {
+      background: #f5e7b3;
+      box-shadow: 0 0 35px rgba(245, 231, 179, 0.9);
+      transform: scale(1.05);
+    }
+
+    .btn-outline {
+      border: 2px solid #d4af37;
+      color: #f5e7b3;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-outline:hover {
+      background: #d4af37;
+      color: #0b0b0f;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.7);
+      transform: scale(1.05);
+    }
+
+    /* ---------- SERVICES PREVIEW (GLASS CARDS) ---------- */
+    .services-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      padding: 4rem 5%;
+      background: rgba(10, 10, 15, 0.5);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .service-card {
+      background: rgba(20, 20, 28, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 260px;
+      text-align: center;
+      transition: 0.3s;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .service-card:hover {
+      transform: translateY(-10px);
+      border-color: #d4af37;
+      box-shadow: 0 25px 45px rgba(212, 175, 55, 0.2);
+    }
+
+    .service-card i {
+      font-size: 3rem;
+      color: #d4af37;
+      margin-bottom: 1.2rem;
+    }
+
+    .service-card h3 {
+      font-size: 1.7rem;
+      margin-bottom: 0.8rem;
+      color: #f5e7b3;
+    }
+
+    .service-card p {
+      color: #b9b0a6;
+      font-size: 0.95rem;
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: rgba(5, 5, 8, 0.9);
+      backdrop-filter: blur(5px);
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      color: #a89f94;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+
+    footer i {
+      color: #d4af37;
+      margin: 0 5px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      nav a {
+        margin: 0 1rem;
+      }
+
+      .hero h1 {
+        font-size: 3.2rem;
+      }
+
+      .hero .subhead {
+        letter-spacing: 3px;
+        font-size: 1rem;
+      }
+
+      .services-preview {
+        padding: 2rem 5%;
+      }
+
+      .service-card {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D CANVAS BACKGROUND (Three.js will render here) -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+    <header>
+      <div class="logo">
+        <i class="fas fa-crown"></i> LUXE 3D
+      </div>
+      <nav>
+        <a href="#">Home</a>
+        <a href="#">Services</a>
+        <a href="#">Gallery</a>
+        <a href="#">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Step Into<br>Luxury 3D</h1>
+      <div class="subhead">Salon &amp; Spa Experience</div>
+      <p>Where cutting-edge style meets three-dimensional elegance. Book your transformation today.</p>
+      <div class="cta-buttons">
+        <button class="btn btn-primary"><i class="fas fa-calendar-check"></i> Book Now</button>
+        <button class="btn btn-outline"><i class="fas fa-eye"></i> View 3D Tour</button>
+      </div>
+    </section>
+
+    <section class="services-preview">
+      <div class="service-card">
+        <i class="fas fa-cut"></i>
+        <h3>Precision Cut</h3>
+        <p>Architectural haircuts tailored to your face &amp; lifestyle.</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-palette"></i>
+        <h3>Color Lab</h3>
+        <p>Dimensional color, balayage &amp; gloss in our 3D color studio.</p>
+      </div>
+      <div class="service-card">
+        <i class="fas fa-spa"></i>
+        <h3>Spa Rituals</h3>
+        <p>Immersive treatments for body &amp; mind in a multi-sensory space.</p>
+      </div>
+    </section>
+
+    <footer>
+      <i class="fas fa-gem"></i> LUXE 3D SALON — SAMPLE 3D WEBSITE <i class="fas fa-gem"></i>
+    </footer>
+  </div>
+
+  <!-- THREE.JS LIBRARY & 3D SCENE SCRIPT -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.126.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // --- SETUP SCENE, CAMERA, RENDERER ---
+    const canvas = document.getElementById('bg-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0b0f); // deep dark base
+
+    // Camera: perspective with a slightly wider FOV for dramatic effect
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2, 12);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // cap for performance
+    renderer.shadowMap.enabled = false; // not needed for abstract shapes
+
+    // --- LIGHTS ---
+    // Ambient base
+    const ambientLight = new THREE.AmbientLight(0x404060);
+    scene.add(ambientLight);
+
+    // Main gold directional light (simulating spotlight)
+    const dirLight = new THREE.DirectionalLight(0xd4af37, 1.2);
+    dirLight.position.set(2, 5, 5);
+    scene.add(dirLight);
+
+    // Fill light with cool tone
+    const fillLight = new THREE.PointLight(0x8a7a6a, 0.8);
+    fillLight.position.set(-4, 3, 6);
+    scene.add(fillLight);
+
+    // Back rim light for edges
+    const rimLight = new THREE.PointLight(0xf5e7b3, 0.5);
+    rimLight.position.set(-2, -1, -8);
+    scene.add(rimLight);
+
+    // Additional warm point light near center
+    const centerLight = new THREE.PointLight(0xd4af37, 0.9);
+    centerLight.position.set(0, 0, 3);
+    scene.add(centerLight);
+
+    // --- CREATE 3D OBJECTS ---
+
+    // 1. MAIN GLAMOROUS CUBE (ROTATING)
+    const cubeGeometry = new THREE.BoxGeometry(2.8, 2.8, 2.8);
+    // Material with wireframe + emissive gold + transparency? Let's make it a metallic wireframe with a soft fill
+    const cubeMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      emissive: 0x4a3a1a,
+      roughness: 0.3,
+      metalness: 0.9,
+      transparent: true,
+      opacity: 0.25,
+      wireframe: false
+    });
+    const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+    cube.castShadow = true;
+    cube.receiveShadow = false;
+    cube.position.set(0, 0.5, 0);
+    scene.add(cube);
+
+    // Add an inner glowing cube for depth
+    const innerCubeGeo = new THREE.BoxGeometry(1.6, 1.6, 1.6);
+    const innerCubeMat = new THREE.MeshStandardMaterial({
+      color: 0xf5e7b3,
+      emissive: 0x8a6d2b,
+      roughness: 0.2,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.6,
+      wireframe: true
+    });
+    const innerCube = new THREE.Mesh(innerCubeGeo, innerCubeMat);
+    innerCube.position.set(0, 0.5, 0);
+    scene.add(innerCube);
+
+    // 2. FLOATING SPHERES (like pearls / bubbles) around the cube
+    const sphereGroup = new THREE.Group();
+    const sphereCount = 18;
+    for (let i = 0; i < sphereCount; i++) {
+      const size = Math.random() * 0.25 + 0.1;
+      const sphereGeo = new THREE.SphereGeometry(size, 16, 16);
+      const sphereMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(0.12, 0.8, 0.5 + Math.random() * 0.4), // gold-ish hues
+        emissive: new THREE.Color().setHSL(0.1, 0.6, 0.2),
+        roughness: 0.2,
+        metalness: 0.9,
+        transparent: true,
+        opacity: 0.7
+      });
+      const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+      
+      // Random positions in a spherical shell around origin
+      const radius = 3.8 + Math.random() * 2.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos((Math.random() * 2) - 1);
+      
+      sphere.position.x = radius * Math.sin(phi) * Math.cos(theta);
+      sphere.position.y = radius * Math.sin(phi) * Math.sin(theta) + 0.5;
+      sphere.position.z = radius * Math.cos(phi);
+      
+      // Store original position for animation
+      sphere.userData = {
+        baseX: sphere.position.x,
+        baseY: sphere.position.y,
+        baseZ: sphere.position.z,
+        speed: 0.2 + Math.random() * 0.5,
+        offset: Math.random() * 100
+      };
+      
+      sphereGroup.add(sphere);
+    }
+    scene.add(sphereGroup);
+
+    // 3. TORUS KNOT / RING for extra flair (a floating elegant ring)
+    const knotGeo = new THREE.TorusKnotGeometry(1.2, 0.25, 64, 8, 2, 3);
+    const knotMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      emissive: 0x3a2e1a,
+      roughness: 0.4,
+      metalness: 0.95,
+      transparent: true,
+      opacity: 0.45,
+      wireframe: false
+    });
+    const knot = new THREE.Mesh(knotGeo, knotMat);
+    knot.position.set(3.2, -0.8, -1.5);
+    knot.rotation.x = 0.5;
+    knot.rotation.y = 0.8;
+    scene.add(knot);
+
+    const knot2 = knot.clone();
+    knot2.material = knotMat.clone();
+    knot2.material.color.setHex(0xf5e7b3);
+    knot2.material.opacity = 0.25;
+    knot2.position.set(-3.5, 1.2, -2);
+    knot2.scale.set(0.8, 0.8, 0.8);
+    scene.add(knot2);
+
+    // 4. SMALL FLOATING STARS / PARTICLES (using Points)
+    const particlesGeo = new THREE.BufferGeometry();
+    const particlesCount = 800;
+    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount * 3; i += 3) {
+      // Spread in a large sphere
+      const r = 10 + Math.random() * 15;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos((Math.random() * 2) - 1);
+      posArray[i] = r * Math.sin(phi) * Math.cos(theta);
+      posArray[i+1] = r * Math.sin(phi) * Math.sin(theta) * 0.8; // flatten a bit
+      posArray[i+2] = r * Math.cos(phi);
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      color: 0xd4af37,
+      size: 0.08,
+      transparent: true,
+      opacity: 0.7,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true
+    });
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    // --- ANIMATION LOOP ---
+    let clock = new THREE.Clock();
+
+    function animate() {
+      const delta = clock.getDelta();
+      const elapsedTime = performance.now() * 0.001; // seconds
+
+      // Rotate main cube and inner cube
+      cube.rotation.x += 0.003;
+      cube.rotation.y += 0.005;
+      cube.rotation.z += 0.002;
+      
+      innerCube.rotation.x -= 0.004;
+      innerCube.rotation.y -= 0.007;
+      innerCube.rotation.z += 0.003;
+
+      // Animate spheres: gentle floating motion
+      sphereGroup.children.forEach((sphere, index) => {
+        const data = sphere.userData;
+        // Subtle orbital movement
+        sphere.position.x = data.baseX + Math.sin(elapsedTime * data.speed + data.offset) * 0.2;
+        sphere.position.y = data.baseY + Math.cos(elapsedTime * data.speed * 1.3 + data.offset) * 0.2;
+        sphere.position.z = data.baseZ + Math.sin(elapsedTime * data.speed * 0.7 + data.offset) * 0.2;
+        
+        // Small scale pulse
+        const scale = 1 + Math.sin(elapsedTime * 2 + index) * 0.1;
+        sphere.scale.set(scale, scale, scale);
+      });
+
+      // Rotate knots slowly
+      knot.rotation.x += 0.002;
+      knot.rotation.y += 0.003;
+      knot2.rotation.x -= 0.0015;
+      knot2.rotation.y -= 0.0025;
+
+      // Rotate particle field very slowly
+      particles.rotation.y += 0.0002;
+      particles.rotation.x += 0.0001;
+
+      // Slight camera movement for dynamism (subtle parallax)
+      camera.position.x = Math.sin(elapsedTime * 0.1) * 1.2;
+      camera.position.y = 2 + Math.sin(elapsedTime * 0.2) * 0.3;
+      camera.lookAt(0, 0.5, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // --- HANDLE WINDOW RESIZE ---
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  </script>
+</body>
+</html>
